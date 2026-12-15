@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <None Include="$(TargetPath)" Pack="true" PackagePath="runtimes\any\lib\$(TargetFramework)\" />
-    <None Include="$(TargetRefPath)" Pack="true" PackagePath="ref/$(TargetFramework)\" Condition="Exists('$(TargetRefPath)')" />
+    <None Include="$(TargetRefPath)" Pack="true" PackagePath="ref/$(TargetFramework)\" />
     <None Include="buildTransitive\Rnnoise.targets" Pack="true" PackagePath="buildTransitive\net8.0\" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Link="LICENSE" />
