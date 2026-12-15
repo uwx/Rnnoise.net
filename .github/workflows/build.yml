@@ -99,12 +99,19 @@ jobs:
 
       # The Emscripten container runs as the runner uid (--user above) so
       # artifacts/build stays writable by the host steps that follow.
+      # wasi-sdk 22's toolchain declares cmake_minimum_required < 3.5, which
+      # CMake 4.x (preinstalled on GitHub runners) rejects outright, so this
+      # step uses a pinned CMake 3.31.6 instead of the runner's CMake.
       - name: Build wasi-wasm static library (wasi-sdk)
         run: |
           WASI_SDK_VERSION=22.0
           curl -fsSL -o /tmp/wasi-sdk.tar.gz "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-22/wasi-sdk-${WASI_SDK_VERSION}-linux.tar.gz"
           mkdir -p /tmp/wasi-sdk
           tar -xzf /tmp/wasi-sdk.tar.gz -C /tmp/wasi-sdk --strip-components=1
+          curl -fsSL -o /tmp/cmake331.tar.gz "https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-linux-x86_64.tar.gz"
+          mkdir -p /tmp/cmake331
+          tar -xzf /tmp/cmake331.tar.gz -C /tmp/cmake331 --strip-components=1
+          export PATH="/tmp/cmake331/bin:$PATH"
           cmake -S src/native -B artifacts/build/wasi-wasm -DCMAKE_TOOLCHAIN_FILE=/tmp/wasi-sdk/share/cmake/wasi-sdk.cmake -DWASI_SDK_PREFIX=/tmp/wasi-sdk -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF
           cmake --build artifacts/build/wasi-wasm -j
           mkdir -p artifacts/native/wasi-wasm/native
