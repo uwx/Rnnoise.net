@@ -26,7 +26,7 @@ public sealed unsafe class Denoiser : IDisposable
     /// <summary>Creates a denoiser using a custom model. The model must outlive this instance.</summary>
     public Denoiser(RnnoiseModel? model)
     {
-        _state = NativeMethods.rnnoise_create(model?.Pointer);
+        _state = NativeMethods.rnnoise_create(model == null ? null : model.Pointer);
         if (_state == null)
         {
             throw new InvalidOperationException("rnnoise_create failed (out of memory?).");

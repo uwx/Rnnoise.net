@@ -133,9 +133,17 @@ The Linux pipeline runs under [act](https://github.com/nektos/act)
 act images). From WSL2 Ubuntu (Docker must be running):
 
 ```bash
-wsl -d Ubuntu -- bash -lc 'cd /mnt/w/projects/rnnoise && act -j native-linux-x64'
-wsl -d Ubuntu -- bash -lc 'cd /mnt/w/projects/rnnoise && act -j pack --artifact-server-path .act-artifacts'
+wsl -d Ubuntu -- bash -lc 'cd /mnt/w/projects/rnnoise && act -j native-linux-x64 --artifact-server-path .act-artifacts'
 ```
+
+The explicit `--artifact-server-path` is required for
+`actions/upload-artifact@v4` to work under act (passing it only via
+`.actrc` was not sufficient in testing). The `pack`, smoke, and publish
+jobs need the full per-RID artifact set (or real GitHub runners), so they
+are not expected to run end-to-end under act; the pack job's assembly and
+contents-verification steps are plain bash/`dotnet pack` and can be run
+locally once `artifacts/native/{rid}/native/` exists for the RIDs built
+on the host.
 
 Windows/macOS/ARM/wasm jobs require real GitHub-hosted runners and are not
 expected to run under act.

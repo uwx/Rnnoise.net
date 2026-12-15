@@ -100,7 +100,7 @@ jobs:
       - name: Build wasi-wasm static library (wasi-sdk)
         run: |
           WASI_SDK_VERSION=22.0
-          curl -fsSL -o /tmp/wasi-sdk.tar.gz "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-22/wasi-sdk-${WASI_SDK_VERSION}-x86_64-linux.tar.gz"
+          curl -fsSL -o /tmp/wasi-sdk.tar.gz "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-22/wasi-sdk-${WASI_SDK_VERSION}-linux.tar.gz"
           mkdir -p /tmp/wasi-sdk
           tar -xzf /tmp/wasi-sdk.tar.gz -C /tmp/wasi-sdk --strip-components=1
           cmake -S src/native -B artifacts/build/wasi-wasm -DCMAKE_TOOLCHAIN_FILE=/tmp/wasi-sdk/share/cmake/wasi-sdk.cmake -DWASI_SDK_PREFIX=/tmp/wasi-sdk -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF
