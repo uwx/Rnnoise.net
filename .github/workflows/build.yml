@@ -91,12 +91,14 @@ jobs:
 
       - name: Build browser-wasm static library (Emscripten)
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work emscripten/emsdk:3.1.64 bash -c '
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:/work" -w /work emscripten/emsdk:3.1.64 bash -c '
             emcmake cmake -S src/native -B artifacts/build/browser-wasm -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF &&
             cmake --build artifacts/build/browser-wasm -j &&
             mkdir -p artifacts/native/browser-wasm/native &&
             cp artifacts/build/browser-wasm/librnnoise.a artifacts/native/browser-wasm/native/'
 
+      # The Emscripten container runs as the runner uid (--user above) so
+      # artifacts/build stays writable by the host steps that follow.
       - name: Build wasi-wasm static library (wasi-sdk)
         run: |
           WASI_SDK_VERSION=22.0
