@@ -22,6 +22,9 @@ runs:
       run: |
         set -euo pipefail
         PKG_SRC="$PWD/artifacts/package"
+        # Git Bash on Windows reports MSYS-style paths (/d/a/...) that Windows
+        # dotnet/NuGet cannot use as a local package source; convert to D:\... .
+        case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*|Windows_NT*) PKG_SRC="$(cygpath -w "$PKG_SRC")" ;; esac
         rm -rf smoke && mkdir smoke && cd smoke
         dotnet new console -n Smoke -f net8.0 --force >/dev/null
         cd Smoke
@@ -49,5 +52,5 @@ runs:
         return 0;
         EOF3
         VERSION_VALUE="${VERSION:?VERSION env must be set by the caller job}"
-        dotnet add package Rnnoise --version "$VERSION_VALUE" >/dev/null
+        dotnet add package Rnnoise --version "$VERSION_VALUE"
         dotnet run -c Release -r "$RID"
