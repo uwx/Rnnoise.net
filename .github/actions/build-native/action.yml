@@ -1,0 +1,36 @@
+name: Build RNNoise native library
+description: Builds the vendored RNNoise sources for one RID via scripts/build-native.sh and uploads the result as a workflow artifact.
+
+inputs:
+  rid:
+    description: Runtime identifier to build for.
+    required: true
+  cmake-args:
+    description: Extra space-separated CMake -D/-A arguments.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure Linux build tools
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        if ! command -v cmake >/dev/null || ! command -v gcc >/dev/null; then
+          sudo apt-get update || apt-get update
+          sudo apt-get install -y cmake gcc ninja-build || apt-get install -y cmake gcc ninja-build
+        fi
+
+    - name: Build native library (${{ inputs.rid }})
+      shell: bash
+      env:
+        CMAKE_ARGS: ${{ inputs.cmake-args }}
+      run: bash scripts/build-native.sh "${{ inputs.rid }}"
+
+    - name: Upload native artifact (${{ inputs.rid }})
+      uses: actions/upload-artifact@v4
+      with:
+        name: native-${{ inputs.rid }}
+        path: artifacts/native/${{ inputs.rid }}
+        if-no-files-found: error

@@ -1,0 +1,23 @@
+# Build outputs
+artifacts/
+bin/
+obj/
+
+# Downloaded RNNoise model weights (see src/native/CMakeLists.txt)
+/src/native/rnnoise/src/rnnoise_data.c
+/src/native/rnnoise/src/rnnoise_data.h
+/src/native/rnnoise/src/rnnoise_data_little.c
+/src/native/rnnoise/src/rnnoise_data_little.h
+
+# act
+.act-artifacts/
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+
+smoke/
+/src/native/rnnoise/models/

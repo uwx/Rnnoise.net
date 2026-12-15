@@ -1,0 +1,12 @@
+# ClangSharpPInvokeGenerator response file for RNNoise.
+# Regenerate with tools/generate-bindings.ps1 (Windows) or tools/generate-bindings.sh (Linux/macOS).
+# rnnoise_model_from_file is excluded: it takes a C FILE* (_iobuf* on MSVC),
+# whose layout is CRT-specific and cannot be marshalled safely from .NET.
+# Use rnnoise_model_from_filename / rnnoise_model_from_buffer instead.
+--file=src/native/rnnoise/include/rnnoise.h
+--language=c
+--library-path=rnnoise
+--namespace=Rnnoise.Native
+--method-class-name=NativeMethods
+--output=src/Rnnoise/Native/NativeMethods.cs
+--exclude=rnnoise_model_from_file

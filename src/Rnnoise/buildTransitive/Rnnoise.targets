@@ -1,0 +1,11 @@
+<Project>
+  <!-- WebAssembly: native code is a static archive statically linked by the
+       wasm build (Emscripten for browser-wasm, wasi-sdk for wasi-wasm).
+       NativeLibraryResolver maps the "rnnoise" DllImport to "__Internal". -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <NativeFileReference Include="$(MSBuildThisFileDirectory)..\..\runtimes\browser-wasm\nativeassets\librnnoise.a" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
+    <NativeFileReference Include="$(MSBuildThisFileDirectory)..\..\runtimes\wasi-wasm\nativeassets\librnnoise.a" />
+  </ItemGroup>
+</Project>

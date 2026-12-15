@@ -1,0 +1,53 @@
+name: Smoke-test the packed NuGet package
+description: Creates a throwaway console app referencing the locally packed Rnnoise package for one RID and runs it. Expects VERSION env (package version) and the nuget-package artifact.
+
+inputs:
+  rid:
+    description: Runtime identifier to build and run for.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download package artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: nuget-package
+        path: artifacts/package
+
+    - name: Create and run consumer app (${{ inputs.rid }})
+      shell: bash
+      env:
+        RID: ${{ inputs.rid }}
+      run: |
+        set -euo pipefail
+        PKG_SRC="$PWD/artifacts/package"
+        rm -rf smoke && mkdir smoke && cd smoke
+        dotnet new console -n Smoke -f net8.0 --force >/dev/null
+        cd Smoke
+        cat > nuget.config <<EOF2
+        <?xml version="1.0" encoding="utf-8"?>
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="local" value="$PKG_SRC" />
+            <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+          </packageSources>
+        </configuration>
+        EOF2
+        cat > Program.cs <<'EOF3'
+        using System;
+        using Rnnoise;
+        using var denoiser = new Denoiser();
+        float[] frame = new float[Denoiser.FrameSize];
+        float probability = denoiser.ProcessFrameInPlace(frame);
+        Console.WriteLine($"FrameSize={Denoiser.FrameSize} VoiceProbability={probability:F4}");
+        if (Denoiser.FrameSize != 480 || probability < 0f || probability > 1f)
+        {
+            return 1;
+        }
+        return 0;
+        EOF3
+        VERSION_VALUE="${VERSION:?VERSION env must be set by the caller job}"
+        dotnet add package Rnnoise --version "$VERSION_VALUE" >/dev/null
+        dotnet run -c Release -r "$RID"
