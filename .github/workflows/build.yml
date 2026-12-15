@@ -203,7 +203,7 @@ jobs:
             buildTransitive/net8.0/Rnnoise.targets \
             README.md \
             LICENSE; do
-            if ! unzip -l "$NUPKG" | grep -q " $expected\$"; then
+            if ! unzip -l "$NUPKG" | sed 's|//\+|/|g' | grep -q " $expected\$"; then
               echo "package is missing: $expected" >&2; exit 1
             fi
           done
